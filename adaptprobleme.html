@@ -204,7 +204,7 @@ a.btn{text-decoration:none;display:inline-block}
 .bmax{font-size:15px;display:inline-flex;gap:6px;align-items:center}
 .bstory p{font-size:21px;line-height:1.45;margin:6px 2px}.bstory .bq{color:#B07800;font-weight:800}
 .bstage{background:#fff;border-radius:12px;border:1px solid var(--line)}.bsvg{width:100%;height:auto;display:block}
-.bedit{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#FFF8E1;border:2px solid #F9A825;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:18px}.bedit input{width:5.2em;font:700 22px Arial,sans-serif;padding:4px 6px;border:2px solid #14202B;border-radius:8px;text-align:center;background:#fff;color:#14202B}.bedit select{font-size:18px}.vcust{background:#FFF8E1;color:#14202B;border-radius:8px;padding:4px 10px;font-weight:800}.begs button{font-size:18px}.bemsg{color:#C62828;font-weight:700;width:100%}
+.bedit{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#FFF8E1;border:2px solid #F9A825;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:18px}.bedit input{width:5.2em;font:700 22px Arial,sans-serif;padding:4px 6px;border:2px solid #14202B;border-radius:8px;text-align:center;background:#fff;color:#14202B}.bedit select{font-size:18px}.vcust{background:#FFF8E1;color:#14202B;border-radius:8px;padding:4px 10px;font-weight:800}.begs button{font-size:18px}.bedit{justify-content:flex-start}.bedit .seg{margin:0}.bbr{flex-basis:100%;height:0}.bstep{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#14202B;color:#fff;font-weight:800}.blab{font-weight:700}.bemsg{color:#C62828;font-weight:700;width:100%}
 :root[data-theme="light"]{color-scheme:light}
 .ve img.vunflip{transform:scaleX(-1)}.ve img.vrot{transform:rotate(90deg)}
 .bsteps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.bsteps button{border:2px solid var(--line);background:var(--ui);border-radius:999px;padding:6px 14px;font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
@@ -382,7 +382,7 @@ details.oldprog{margin-top:12px}details.oldprog summary{cursor:pointer;font-weig
   <header class="top">
     <div class="brand">
       <svg viewBox="0 0 104 60" aria-hidden="true"><rect x="4" y="12" width="34" height="34" rx="5" class="zs" style="stroke-width:6"/><polygon class="inkf" points="42,22 62,22 62,14 76,29 62,44 62,36 42,36"/><rect x="72" y="12" width="28" height="34" rx="5" class="zs" style="stroke-width:6;display:none"/><rect x="78" y="12" width="22" height="34" rx="5" class="zs" style="stroke-width:6"/></svg>
-      Adaptproblème <small style="font-weight:400;font-size:14px;color:var(--muted)">version 2.39</small>
+      Adaptproblème <small style="font-weight:400;font-size:14px;color:var(--muted)">version 2.41</small>
     </div>
     <nav class="steps" id="steps" aria-label="Étapes"></nav>
     <button class="btn" id="reset">Nouveau problème</button>
@@ -768,22 +768,37 @@ async function bSay(st,texts){try{if(aEl)aEl.pause()}catch(e){}const tok=++aTok;
 const BIN={tr:[["s0","galettes au début"],["a","galettes perdues ou gagnées"]],pt:[["p1","pandas"],["p2","tigres"]],pi:[["K","pirates"],["m","pièces pour chaque pirate"]],
  bn:[["a","bonbons de Blanche-Neige"],["b","bonbons de Prof"]],lt:[["a","minutes du lièvre"],["k","fois plus de temps pour la tortue"]],
  bu:[["g1","montent au 1er arrêt"],["p1","descendent au 1er arrêt"],["g2","montent au 2e arrêt"],["p2","descendent au 2e arrêt"]]};
-function bEditHTML(B){const tr=B.st==="tr",eg=B.eg;
- let h=`<div class="bedit"><b>✏️ Mes nombres :</b>`;
- if(tr)h+=`<span class="seg begs"><button data-bact="eg" data-g="-1" aria-pressed="${eg===-1}">➖ Perte : elle perd des galettes</button><button data-bact="eg" data-g="1" aria-pressed="${eg===1}">➕ Gain : le loup lui en donne</button></span>`;
- if(!tr||eg){const L=tr?[["s0","galettes au début"],["a",eg<0?"galettes perdues dans la forêt":"galettes données par le loup"]]:BIN[B.st];
-  h+=L.map(([k,l])=>`<label><input type="number" inputmode="numeric" min="${B.st==="bu"?0:1}" max="1000" data-bin="${k}" value="" placeholder="?"> ${l}</label>`).join("")+`<button class="btn primary" data-bact="setnums">✅ Utiliser ces nombres</button>`}
- else h+=`<span class="bhint">Choisis d'abord : perte ou gain ?</span>`;
+/* saisie en 3 temps : (perte ou gain) → ce qu'on cherche → les nombres connus */
+const BQO={tr:["s0","a","s1"],pt:["tout","p2"],pi:["t","K","m"],bn:["a","d","b"],lt:["a","k","b"],bu:["d"]};
+const BKEY={tr:["s0","a","s1"],pt:["p1","p2","t"],pi:["K","m","t"],bn:["a","b","d"],lt:["a","k","b"]};
+function bFL(B){const g=B.eg;return{tr:{s0:"galettes au début (dans sa maison)",a:g<0?"galettes perdues dans la forêt":"galettes données par le loup",s1:"galettes à la fin (sur la table)"},
+ pt:{p1:"pandas",p2:"tigres",t:"animaux en tout"},pi:{K:"pirates",m:"pièces pour chaque pirate",t:"pièces dans le trésor"},
+ bn:{a:"bonbons de Blanche-Neige",b:"bonbons de Prof",d:"bonbons de plus pour Blanche-Neige"},lt:{a:"minutes du lièvre",k:"fois plus de temps pour la tortue",b:"minutes de la tortue"},
+ bu:{g1:"montent au 1er arrêt",p1:"descendent au 1er arrêt",g2:"montent au 2e arrêt",p2:"descendent au 2e arrêt"}}[B.st]}
+function bKnown(B){if(B.st==="bu")return["g1","p1","g2","p2"];const uk=B.eu==="tout"?"t":B.eu;return BKEY[B.st].filter(k=>k!==uk)}
+function bEditHTML(B){const tr=B.st==="tr";let h=`<div class="bedit"><b>✏️ Mes nombres :</b>`;
+ if(tr)h+=`<span class="bstep">1</span><span class="seg begs"><button data-bact="eg" data-g="-1" aria-pressed="${B.eg===-1}">➖ Perte : elle perd des galettes</button><button data-bact="eg" data-g="1" aria-pressed="${B.eg===1}">➕ Gain : le loup lui en donne</button></span>`;
+ const okG=!tr||B.eg;
+ if(okG&&B.st!=="bu"){h+=`${tr?'<span class="bbr"></span>':""}<span class="bstep">${tr?2:1}</span><span class="blab">On cherche :</span><span class="seg begs">${BQO[B.st].map(u=>`<button data-bact="eu" data-u="${u}" aria-pressed="${B.eu===u}">❓ ${VQM[B.st][u][2]}</button>`).join("")}</span>`}
+ if(okG&&(B.eu||B.st==="bu")){const FL=bFL(B);h+=`${B.st!=="bu"?'<span class="bbr"></span>':""}<span class="bstep">${tr?3:B.st==="bu"?1:2}</span>`+bKnown(B).map(k=>`<label><input type="number" inputmode="numeric" min="${B.st==="bu"?0:1}" max="1000" data-bin="${k}" value="" placeholder="?"> ${FL[k]}</label>`).join("")+`<button class="btn primary" data-bact="setnums">✅ Utiliser ces nombres</button>`}
+ else h+=`<span class="bhint">${tr&&!B.eg?"Choisis d'abord : perte ou gain ?":"Choisis ce qu'on cherche."}</span>`;
  return h+`<span class="bemsg" id="bemsg"></span></div>`}
-function bSetNums(B){const g=k=>{const e=document.querySelector(`[data-bin="${k}"]`);return e?Math.round(+e.value):NaN},err=m=>{const e=$("#bemsg");if(e)e.textContent="⚠️ "+m;return false};
- const f={};for(const[k]of BIN[B.st]){const e=document.querySelector(`[data-bin="${k}"]`);if(!e||e.value.trim()==="")return err("écris tous les nombres.");f[k]=g(k);if(!Number.isFinite(f[k])||f[k]<(B.st==="bu"?0:1)||f[k]>1000)return err("écris des nombres entiers de 1 à 1000.")}let v;
- if(B.st==="tr"){const gg=B.eg;if(!gg)return err("choisis d'abord : perte ou gain.");if(gg<0&&f.a>=f.s0)return err("elle ne peut pas perdre autant de galettes qu'elle en a.");v={g:gg,s0:f.s0,a:f.a,s1:f.s0+gg*f.a}}
- else if(B.st==="pt")v={p1:f.p1,p2:f.p2,t:f.p1+f.p2};
- else if(B.st==="pi"){if(f.K<2)return err("il faut au moins 2 pirates.");if(f.K>12)return err("12 pirates au maximum.");v={K:f.K,m:f.m,t:f.K*f.m}}
- else if(B.st==="bn"){if(f.a===f.b)return err("il faut deux nombres différents.");if(f.a<f.b)return err("dans l'histoire, Blanche-Neige a plus de bonbons que Prof.");v={a:f.a,b:f.b,d:f.a-f.b}}
- else if(B.st==="lt"){if(f.k<2)return err("la tortue met au moins 2 fois plus de temps.");if(f.k>12)return err("12 fois plus au maximum.");v={a:f.a,k:f.k,b:f.a*f.k}}
+function bSetNums(B){const err=m=>{const e=$("#bemsg");if(e)e.textContent="⚠️ "+m;return false};const f={};
+ for(const k of bKnown(B)){const e=document.querySelector(`[data-bin="${k}"]`);if(!e||e.value.trim()==="")return err("écris tous les nombres.");f[k]=Math.round(+e.value);if(!Number.isFinite(f[k])||f[k]<(B.st==="bu"?0:1)||f[k]>1000)return err("écris des nombres entiers de 1 à 1000.")}
+ const u=B.st==="bu"?"d":B.eu,st=B.st;let v;
+ if(st==="tr"){const g=B.eg;if(!g)return err("choisis d'abord : perte ou gain.");
+  if(u==="s1"){if(g<0&&f.a>=f.s0)return err("elle ne peut pas perdre autant de galettes qu'elle en a.");v={g,s0:f.s0,a:f.a,s1:f.s0+g*f.a}}
+  else if(u==="s0"){const s0=f.s1-g*f.a;if(s0<1)return err("le loup ne peut pas donner plus de galettes qu'il y en a à la fin.");v={g,s0,a:f.a,s1:f.s1}}
+  else{const a=g*(f.s1-f.s0);if(a<1)return err(g<0?"si elle perd des galettes, il en reste moins à la fin qu'au début.":"si le loup en donne, il y en a plus à la fin qu'au début.");v={g,s0:f.s0,a,s1:f.s1}}}
+ else if(st==="pt"){if(u==="tout")v={p1:f.p1,p2:f.p2,t:f.p1+f.p2};else{if(f.t<=f.p1)return err("le nombre en tout doit être plus grand que le nombre de pandas.");v={p1:f.p1,p2:f.t-f.p1,t:f.t}}}
+ else if(st==="pi"){let K,m,t;if(u==="t"){K=f.K;m=f.m;t=K*m}else if(u==="m"){K=f.K;t=f.t;if(t%K)return err(`${t} pièces ne se partagent pas exactement entre ${K} pirates.`);m=t/K}else{m=f.m;t=f.t;if(t%m)return err(`${t} n'est pas dans la table de ${m}.`);K=t/m}
+  if(K<2||K>12)return err("il faut entre 2 et 12 pirates.");v={K,m,t}}
+ else if(st==="bn"){let a,b,d;if(u==="d"){a=f.a;b=f.b;if(a<=b)return err("dans l'histoire, Blanche-Neige a plus de bonbons que Prof.");d=a-b}else if(u==="a"){b=f.b;d=f.d;a=b+d}else{a=f.a;d=f.d;if(d>=a)return err("Prof ne peut pas avoir 0 bonbon ou moins.");b=a-d}v={a,b,d}}
+ else if(st==="lt"){let a,k,b;if(u==="b"){a=f.a;k=f.k;b=a*k}else if(u==="a"){k=f.k;b=f.b;if(b%k)return err(`${b} ne se partage pas exactement en ${k}.`);a=b/k}else{a=f.a;b=f.b;if(b%a)return err(`${b} n'est pas dans la table de ${a}.`);k=b/a}
+  if(k<2||k>12)return err("entre 2 et 12 fois plus.");v={a,k,b}}
  else{if(f.g1+f.g2===f.p1+f.p2)return err("il faut plus de personnes qui montent ou plus qui descendent.");if(f.g1+f.p1===0||f.g2+f.p2===0)return err("à chaque arrêt, au moins une personne monte ou descend.");v={g1:f.g1,g2:f.g2,p1:f.p1,p2:f.p2}}
- B.v=v;B.step=0;B.edit=false;B.cust=true;B.ui=Math.max(0,BSTO[B.st].u.indexOf(BSTO[B.st].u[B.ui%BSTO[B.st].u.length]));if(Math.max(...Object.values(v).map(Math.abs))>20&&B.lev<2)B.lev=2;if(Math.max(...Object.values(v).map(Math.abs))>40)B.lev=3;return true}
+ B.v=v;B.ui=Math.max(0,BSTO[st].u.indexOf(u));B.step=0;B.edit=false;B.cust=true;
+ const mx=Math.max(...Object.values(v).map(Math.abs));if(mx>20&&B.lev<2)B.lev=2;if(mx>40)B.lev=3;return true}
 function renderBaro(){const B=bS();if(!B.v)B.v=bGen(B.st,B.max);const sto=BSTO[B.st],u=sto.u[B.ui%sto.u.length];
  const tabs=[["dec","🔎 Découvrir les 6 histoires"],["kw","🔑 Les 13 mots clés"],["ana","🧩 Résoudre par analogie"]];
  let h=`<div class="baro wrap"><div class="wsbar"><button class="btn back" data-go="cat">← Retour</button><div class="wtitle">0 · Barofile : 6 histoires pour reconnaître les problèmes</div></div>
@@ -831,15 +846,16 @@ function bAnaHTML(){const B=bS(),txt=S.story||"";let res="";
  <textarea id="sstory" rows="2" placeholder="Ex. : Léa a 9 billes. Tom en a 4 de moins qu'elle. Combien Tom a-t-il de billes ?">${esc(txt)}</textarea>${res}</div>`}
 document.addEventListener("click",e=>{if(S.screen!=="baro")return;const B=bS(),t=e.target.closest("button,select");if(!t)return;const d=t.dataset;
  if(d.btab){B.tab=d.btab;save();renderBaro();return}
- if(d.bst){bLoad(d.bst);B.st=d.bst;B.ui=0;B.step=0;B.v=bGen(B.st,B.max);B.cust=false;B.eg=0;save();renderBaro();return}
+ if(d.bst){bLoad(d.bst);B.st=d.bst;B.ui=0;B.step=0;B.v=bGen(B.st,B.max);B.cust=false;B.eg=0;B.eu="";save();renderBaro();return}
  if(d.bkw){B.tab="dec";B.st=d.bkw;B.ui=0;B.step=1;B.v=bGen(B.st,B.max);save();renderBaro();return}
  if(d.blev){B.lev=+d.blev;save();renderBaro();return}
  if(d.alev){B.aLev=+d.alev;save();renderBaro();return}
  if(d.bstep!=null){B.step=+d.bstep;save();renderBaro();{const sto=BSTO[B.st],T=bText(B.st,B.v,sto.u[B.ui%sto.u.length]);if(B.step===0)bSay(B.st,[T.t,T.q]);else if(B.step===2)bSay(B.st,[T.q]);else if(B.step===3)bSay(B.st,[T.r,T.like])}return}
  const a=d.bact;if(!a)return;
  if(a==="nums"){B.v=bGen(B.st,B.max);B.step=0;B.edit=false;B.cust=false;save();renderBaro()}
- else if(a==="eg"){B.eg=+d.g;save();renderBaro();const e=document.querySelector("[data-bin]");if(e)e.focus()}
- else if(a==="edit"){B.edit=!B.edit;B.eg=0;save();renderBaro();if(B.edit){const e=document.querySelector("[data-bin]");if(e)e.focus()}}
+ else if(a==="eg"){B.eg=+d.g;save();renderBaro()}
+ else if(a==="eu"){B.eu=d.u;save();renderBaro();const e=document.querySelector("[data-bin]");if(e)e.focus()}
+ else if(a==="edit"){B.edit=!B.edit;B.eg=0;B.eu="";save();renderBaro();if(B.edit){const e=document.querySelector("[data-bin]");if(e)e.focus()}}
  else if(a==="setnums"){if(bSetNums(B)){save();renderBaro()}}
  else if(a==="q"){BQF=true;setTimeout(()=>BQF=false,50);B.ui++;B.step=Math.min(B.step,1);save();renderBaro()}
  else if(a==="say"){const sto=BSTO[B.st],T=bText(B.st,B.v,sto.u[B.ui%sto.u.length]);bSay(B.st,[T.t,T.q])}
@@ -1013,10 +1029,10 @@ function vBeats(st,v,u,T){const S=bSents(T.t),Q=T.q,R=T.r,B=[],des=VZ.skin==="de
  else if(st==="bn"){const s=Math.min(90,1000/v.a),row=y=>({x:320,y,w:s*1.05*v.a,h:s}),rowN=(y,n)=>({x:320,y,w:s*1.05*n+2,h:s});let A1,B1,D;
   const showA=async()=>{vPut("bn",{h:"👸",x:170,y:280,s:150,z:7});A1=gMake("🍬",u==="a"?v.b:v.a,rowN(240,u==="a"?v.b:v.a),s,false);await gShow(A1,160);vBub("ba",268,330,u==="a"?"?":v.a)};
   const showB=async()=>{vPut("pf",{h:"🧔",x:170,y:640,s:130,z:7});B1=gMake("🍬",u==="b"?v.a:v.b,rowN(600,u==="b"?v.a:v.b),s,u==="b",{mint:1});await gShow(B1,160);vBub("bb",268,690,u==="b"?"?":v.b)};
-  if(u==="a"){B.push(async()=>{await vBeat(S[0],showB)});B.push(async()=>{await vBeat(S[1],async()=>{await showA();vTag("tp",320+s*1.05*(v.b+v.d/2),400,"de plus");vPut("qd",{h:"?",x:320+s*1.05*(v.b+v.d/2),y:280,s:Math.min(90,s*v.d),c:"vcard",o:1})})});
-   B.push(async()=>{await vBeat(Q)});fin(268,330,v.a,async()=>{vPut("qd",{o:0});D=gMake("🍬",v.d,rowN(240,v.d),s,false,{c:"vok"});D.ids.forEach((id,i)=>vPut(id,{x:320+s*1.05*(v.b+i+.5)}));await gShow(D,150)})}
+  if(u==="a"){B.push(async()=>{await vBeat(S[0],showB)});B.push(async()=>{await vBeat(S[1],async()=>{await showA();vTag("tp",320+s*1.05*(v.b+v.d/2),400,"de plus");vPut("qd",{h:"+ "+v.d,x:320+s*1.05*(v.b+v.d/2),y:280,s:60,c:"vcard",o:1})})});
+   B.push(async()=>{await vBeat(Q)});fin(268,330,v.a,async()=>{vPut("qd",{y:140});D=gMake("🍬",v.d,rowN(240,v.d),s,false,{c:"vok"});D.ids.forEach((id,i)=>vPut(id,{x:320+s*1.05*(v.b+i+.5)}));await gShow(D,150)})}
   else if(u==="b"){B.push(async()=>{await vBeat(S[0],showA)});B.push(async()=>{await vBeat(S[1],async()=>{vPut("pf",{h:"🧔",x:170,y:640,s:130,z:7});vBub("bb",268,690,"?");vTag("tm",320+s*1.05*(v.a-v.d/2),760,"de moins");vPut("qd",{h:"− "+v.d,x:320+s*1.05*(v.a-v.d/2),y:640,s:60,c:"vcard",o:1})})});
-   B.push(async()=>{await vBeat(Q)});fin(268,690,v.b,async()=>{vPut("qd",{o:0});const g=gMake("🍬",v.b,rowN(600,v.b),s,false,{c:"vok",mint:1});await gShow(g,150)})}
+   B.push(async()=>{await vBeat(Q)});fin(268,690,v.b,async()=>{vPut("qd",{y:530});const g=gMake("🍬",v.b,rowN(600,v.b),s,false,{c:"vok",mint:1});await gShow(g,150)})}
   else{B.push(async()=>{await vBeat(S[0],showA)});B.push(async()=>{await vBeat(S[1],showB)});
    B.push(async()=>{await vBeat(Q,async()=>{for(let i=0;i<v.b;i++){vPut("ln"+i,{h:"",x:320+s*1.05*(i+.5),y:420,s:10,c:"vline",o:1})}await vWait(600);vTag("tp",320+s*1.05*(v.b+v.d/2),120,"de plus ?",{c:"vtag big"})})});
    fin(320+s*1.05*(v.b+v.d/2),40+0,v.d,async()=>{A1.ids.slice(v.b).forEach(id=>vPut(id,{c:"vok",k:1.2}))})}}
