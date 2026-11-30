@@ -204,6 +204,7 @@ a.btn{text-decoration:none;display:inline-block}
 .bmax{font-size:15px;display:inline-flex;gap:6px;align-items:center}
 .bstory p{font-size:21px;line-height:1.45;margin:6px 2px}.bstory .bq{color:#B07800;font-weight:800}
 .bstage{background:#fff;border-radius:12px;border:1px solid var(--line)}.bsvg{width:100%;height:auto;display:block}
+.bedit{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#FFF8E1;border:2px solid #F9A825;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:18px}.bedit input{width:5.2em;font:700 22px Arial,sans-serif;padding:4px 6px;border:2px solid #14202B;border-radius:8px;text-align:center;background:#fff;color:#14202B}.bedit select{font-size:18px}.bemsg{color:#C62828;font-weight:700;width:100%}
 :root[data-theme="light"]{color-scheme:light}
 .ve img.vunflip{transform:scaleX(-1)}.ve img.vrot{transform:rotate(90deg)}
 .bsteps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.bsteps button{border:2px solid var(--line);background:var(--ui);border-radius:999px;padding:6px 14px;font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
@@ -381,7 +382,7 @@ details.oldprog{margin-top:12px}details.oldprog summary{cursor:pointer;font-weig
   <header class="top">
     <div class="brand">
       <svg viewBox="0 0 104 60" aria-hidden="true"><rect x="4" y="12" width="34" height="34" rx="5" class="zs" style="stroke-width:6"/><polygon class="inkf" points="42,22 62,22 62,14 76,29 62,44 62,36 42,36"/><rect x="72" y="12" width="28" height="34" rx="5" class="zs" style="stroke-width:6;display:none"/><rect x="78" y="12" width="22" height="34" rx="5" class="zs" style="stroke-width:6"/></svg>
-      Adaptproblème <small style="font-weight:400;font-size:14px;color:var(--muted)">version 2.37</small>
+      Adaptproblème <small style="font-weight:400;font-size:14px;color:var(--muted)">version 2.38</small>
     </div>
     <nav class="steps" id="steps" aria-label="Étapes"></nav>
     <button class="btn" id="reset">Nouveau problème</button>
@@ -763,6 +764,22 @@ async function bSay(st,texts){try{if(aEl)aEl.pause()}catch(e){}const tok=++aTok;
  return new Promise(res=>{let i=0;const next=()=>{if(tok!==aTok||i>=list.length)return res();const it=list[i++];if(!it.b)return next();const a=aFast(new Audio("data:audio/mpeg;base64,"+it.b));aEl=a;
   a.onended=()=>setTimeout(next,it.p?60:300);a.onerror=()=>setTimeout(next,0);const pr=a.play();if(pr&&pr.catch)pr.catch(()=>setTimeout(next,600))};next()})}
 /* --- écran --- */
+/* --- l'enseignant écrit ses propres nombres dans l'histoire de référence --- */
+const BIN={tr:[["s0","galettes au début"],["a","galettes perdues ou gagnées"]],pt:[["p1","pandas"],["p2","tigres"]],pi:[["K","pirates"],["m","pièces pour chaque pirate"]],
+ bn:[["a","bonbons de Blanche-Neige"],["b","bonbons de Prof"]],lt:[["a","minutes du lièvre"],["k","fois plus de temps pour la tortue"]],
+ bu:[["g1","montent au 1er arrêt"],["p1","descendent au 1er arrêt"],["g2","montent au 2e arrêt"],["p2","descendent au 2e arrêt"]]};
+function bEditHTML(B){const v=B.v;return`<div class="bedit"><b>✏️ Mes nombres :</b>${B.st==="tr"?`<label>Le Chaperon <select data-bing><option value="-1" ${v.g<0?"selected":""}>perd</option><option value="1" ${v.g>0?"selected":""}>reçoit</option></select> des galettes</label>`:""}
+ ${BIN[B.st].map(([k,l])=>`<label><input type="number" inputmode="numeric" min="${B.st==="bu"?0:1}" max="1000" data-bin="${k}" value="${v[k]}"> ${l}</label>`).join("")}
+ <button class="btn primary" data-bact="setnums">✅ Utiliser ces nombres</button><span class="bemsg" id="bemsg"></span></div>`}
+function bSetNums(B){const g=k=>{const e=document.querySelector(`[data-bin="${k}"]`);return e?Math.round(+e.value):NaN},err=m=>{const e=$("#bemsg");if(e)e.textContent="⚠️ "+m;return false};
+ const f={};for(const[k]of BIN[B.st]){f[k]=g(k);if(!Number.isFinite(f[k])||f[k]<(B.st==="bu"?0:1)||f[k]>1000)return err("écris des nombres entiers de 1 à 1000.")}let v;
+ if(B.st==="tr"){const gg=+(document.querySelector("[data-bing]")||{value:-1}).value;if(gg<0&&f.a>=f.s0)return err("elle ne peut pas perdre autant de galettes qu'elle en a.");v={g:gg,s0:f.s0,a:f.a,s1:f.s0+gg*f.a}}
+ else if(B.st==="pt")v={p1:f.p1,p2:f.p2,t:f.p1+f.p2};
+ else if(B.st==="pi"){if(f.K<2)return err("il faut au moins 2 pirates.");if(f.K>12)return err("12 pirates au maximum.");v={K:f.K,m:f.m,t:f.K*f.m}}
+ else if(B.st==="bn"){if(f.a===f.b)return err("il faut deux nombres différents.");if(f.a<f.b)return err("dans l'histoire, Blanche-Neige a plus de bonbons que Prof.");v={a:f.a,b:f.b,d:f.a-f.b}}
+ else if(B.st==="lt"){if(f.k<2)return err("la tortue met au moins 2 fois plus de temps.");if(f.k>12)return err("12 fois plus au maximum.");v={a:f.a,k:f.k,b:f.a*f.k}}
+ else{if(f.g1+f.g2===f.p1+f.p2)return err("il faut plus de personnes qui montent ou plus qui descendent.");if(f.g1+f.p1===0||f.g2+f.p2===0)return err("à chaque arrêt, au moins une personne monte ou descend.");v={g1:f.g1,g2:f.g2,p1:f.p1,p2:f.p2}}
+ B.v=v;B.step=0;B.edit=false;if(Math.max(...Object.values(v).map(Math.abs))>20&&B.lev<2)B.lev=2;if(Math.max(...Object.values(v).map(Math.abs))>40)B.lev=3;return true}
 function renderBaro(){const B=bS();if(!B.v)B.v=bGen(B.st,B.max);const sto=BSTO[B.st],u=sto.u[B.ui%sto.u.length];
  const tabs=[["dec","🔎 Découvrir les 6 histoires"],["kw","🔑 Les 13 mots clés"],["ana","🧩 Résoudre par analogie"]];
  let h=`<div class="baro wrap"><div class="wsbar"><button class="btn back" data-go="cat">← Retour</button><div class="wtitle">0 · Barofile : 6 histoires pour reconnaître les problèmes</div></div>
@@ -772,9 +789,10 @@ function renderBaro(){const B=bS();if(!B.v)B.v=bGen(B.st,B.max);const sto=BSTO[B
  else{const T=bText(B.st,B.v,u);
   h+=`<div class="bcards">${BORD.map(k=>`<button class="bcard" data-bst="${k}" aria-pressed="${B.st===k}"><span class="be">${BSTO[k].e}</span><b>${BSTO[k].t}</b><small>${BSTO[k].ty}</small><i>${BSTO[k].age}</i></button>`).join("")}</div>
   <div class="bpanel"><div class="bctl"><span class="seg">${BLEV.map(([n,l])=>`<button data-blev="${n}" aria-pressed="${B.lev==n}">Niveau ${n} · ${l}</button>`).join("")}</span>
-   <button class="btn" data-bact="nums">🎲 Autres nombres</button>${sto.u.length>1?`<button class="btn" data-bact="q">❓ Déplacer le ?</button>`:""}
+   <button class="btn" data-bact="nums">🎲 Autres nombres</button><button class="btn" data-bact="edit" aria-pressed="${!!B.edit}">✏️ Mes nombres</button>${sto.u.length>1?`<button class="btn" data-bact="q">❓ Déplacer le ?</button>`:""}
    <label class="bmax">Nombres jusqu'à <select data-bmax>${[5,10,20].map(n=>`<option ${B.max==n?"selected":""}>${n}</option>`).join("")}</select></label>
    <button class="btn" data-bact="say">🔊 Raconter</button></div>
+   ${B.edit?bEditHTML(B):""}
    <div class="bctl bvids"><button class="btn primary" data-bvid="des">🎨 Regarder l'histoire en dessin animé</button><button class="btn" data-bvid="ico">🔷 L'histoire en icônes, avec ces nombres</button>${VVID[B.st]||(B.st==="tr"&&VVID.trg)?`<button class="btn" data-bvid="vid">🎬 Vidéo</button>`:""}</div>
    <div class="bstory"><p>${T.t} <span class="bq">${B.step>=2?T.q:""}</span></p></div>
    <div class="bstage">${bSVG(B.st,B.v,u,B.lev,B.step)}</div>
@@ -815,7 +833,9 @@ document.addEventListener("click",e=>{if(S.screen!=="baro")return;const B=bS(),t
  if(d.alev){B.aLev=+d.alev;save();renderBaro();return}
  if(d.bstep!=null){B.step=+d.bstep;save();renderBaro();{const sto=BSTO[B.st],T=bText(B.st,B.v,sto.u[B.ui%sto.u.length]);if(B.step===0)bSay(B.st,[T.t,T.q]);else if(B.step===2)bSay(B.st,[T.q]);else if(B.step===3)bSay(B.st,[T.r,T.like])}return}
  const a=d.bact;if(!a)return;
- if(a==="nums"){B.v=bGen(B.st,B.max);B.step=0;save();renderBaro()}
+ if(a==="nums"){B.v=bGen(B.st,B.max);B.step=0;B.edit=false;save();renderBaro()}
+ else if(a==="edit"){B.edit=!B.edit;save();renderBaro();if(B.edit){const e=document.querySelector("[data-bin]");if(e)e.focus()}}
+ else if(a==="setnums"){if(bSetNums(B)){save();renderBaro()}}
  else if(a==="q"){BQF=true;setTimeout(()=>BQF=false,50);B.ui++;B.step=Math.min(B.step,1);save();renderBaro()}
  else if(a==="say"){const sto=BSTO[B.st],T=bText(B.st,B.v,sto.u[B.ui%sto.u.length]);bSay(B.st,[T.t,T.q])}
  else if(a==="averif"){B.aStep=B.aStep>=3?2:3;save();renderBaro()}
