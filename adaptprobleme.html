@@ -204,7 +204,7 @@ a.btn{text-decoration:none;display:inline-block}
 .bmax{font-size:15px;display:inline-flex;gap:6px;align-items:center}
 .bstory p{font-size:21px;line-height:1.45;margin:6px 2px}.bstory .bq{color:#B07800;font-weight:800}
 .bstage{background:#fff;border-radius:12px;border:1px solid var(--line)}.bsvg{width:100%;height:auto;display:block}
-.bedit{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#FFF8E1;border:2px solid #F9A825;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:18px}.bedit input{width:5.2em;font:700 22px Arial,sans-serif;padding:4px 6px;border:2px solid #14202B;border-radius:8px;text-align:center;background:#fff;color:#14202B}.bedit select{font-size:18px}.bemsg{color:#C62828;font-weight:700;width:100%}
+.bedit{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#FFF8E1;border:2px solid #F9A825;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:18px}.bedit input{width:5.2em;font:700 22px Arial,sans-serif;padding:4px 6px;border:2px solid #14202B;border-radius:8px;text-align:center;background:#fff;color:#14202B}.bedit select{font-size:18px}.vcust{background:#FFF8E1;color:#14202B;border-radius:8px;padding:4px 10px;font-weight:800}.begs button{font-size:18px}.bemsg{color:#C62828;font-weight:700;width:100%}
 :root[data-theme="light"]{color-scheme:light}
 .ve img.vunflip{transform:scaleX(-1)}.ve img.vrot{transform:rotate(90deg)}
 .bsteps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.bsteps button{border:2px solid var(--line);background:var(--ui);border-radius:999px;padding:6px 14px;font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
@@ -382,7 +382,7 @@ details.oldprog{margin-top:12px}details.oldprog summary{cursor:pointer;font-weig
   <header class="top">
     <div class="brand">
       <svg viewBox="0 0 104 60" aria-hidden="true"><rect x="4" y="12" width="34" height="34" rx="5" class="zs" style="stroke-width:6"/><polygon class="inkf" points="42,22 62,22 62,14 76,29 62,44 62,36 42,36"/><rect x="72" y="12" width="28" height="34" rx="5" class="zs" style="stroke-width:6;display:none"/><rect x="78" y="12" width="22" height="34" rx="5" class="zs" style="stroke-width:6"/></svg>
-      Adaptproblème <small style="font-weight:400;font-size:14px;color:var(--muted)">version 2.38</small>
+      Adaptproblème <small style="font-weight:400;font-size:14px;color:var(--muted)">version 2.39</small>
     </div>
     <nav class="steps" id="steps" aria-label="Étapes"></nav>
     <button class="btn" id="reset">Nouveau problème</button>
@@ -768,18 +768,22 @@ async function bSay(st,texts){try{if(aEl)aEl.pause()}catch(e){}const tok=++aTok;
 const BIN={tr:[["s0","galettes au début"],["a","galettes perdues ou gagnées"]],pt:[["p1","pandas"],["p2","tigres"]],pi:[["K","pirates"],["m","pièces pour chaque pirate"]],
  bn:[["a","bonbons de Blanche-Neige"],["b","bonbons de Prof"]],lt:[["a","minutes du lièvre"],["k","fois plus de temps pour la tortue"]],
  bu:[["g1","montent au 1er arrêt"],["p1","descendent au 1er arrêt"],["g2","montent au 2e arrêt"],["p2","descendent au 2e arrêt"]]};
-function bEditHTML(B){const v=B.v;return`<div class="bedit"><b>✏️ Mes nombres :</b>${B.st==="tr"?`<label>Le Chaperon <select data-bing><option value="-1" ${v.g<0?"selected":""}>perd</option><option value="1" ${v.g>0?"selected":""}>reçoit</option></select> des galettes</label>`:""}
- ${BIN[B.st].map(([k,l])=>`<label><input type="number" inputmode="numeric" min="${B.st==="bu"?0:1}" max="1000" data-bin="${k}" value="${v[k]}"> ${l}</label>`).join("")}
- <button class="btn primary" data-bact="setnums">✅ Utiliser ces nombres</button><span class="bemsg" id="bemsg"></span></div>`}
+function bEditHTML(B){const tr=B.st==="tr",eg=B.eg;
+ let h=`<div class="bedit"><b>✏️ Mes nombres :</b>`;
+ if(tr)h+=`<span class="seg begs"><button data-bact="eg" data-g="-1" aria-pressed="${eg===-1}">➖ Perte : elle perd des galettes</button><button data-bact="eg" data-g="1" aria-pressed="${eg===1}">➕ Gain : le loup lui en donne</button></span>`;
+ if(!tr||eg){const L=tr?[["s0","galettes au début"],["a",eg<0?"galettes perdues dans la forêt":"galettes données par le loup"]]:BIN[B.st];
+  h+=L.map(([k,l])=>`<label><input type="number" inputmode="numeric" min="${B.st==="bu"?0:1}" max="1000" data-bin="${k}" value="" placeholder="?"> ${l}</label>`).join("")+`<button class="btn primary" data-bact="setnums">✅ Utiliser ces nombres</button>`}
+ else h+=`<span class="bhint">Choisis d'abord : perte ou gain ?</span>`;
+ return h+`<span class="bemsg" id="bemsg"></span></div>`}
 function bSetNums(B){const g=k=>{const e=document.querySelector(`[data-bin="${k}"]`);return e?Math.round(+e.value):NaN},err=m=>{const e=$("#bemsg");if(e)e.textContent="⚠️ "+m;return false};
- const f={};for(const[k]of BIN[B.st]){f[k]=g(k);if(!Number.isFinite(f[k])||f[k]<(B.st==="bu"?0:1)||f[k]>1000)return err("écris des nombres entiers de 1 à 1000.")}let v;
- if(B.st==="tr"){const gg=+(document.querySelector("[data-bing]")||{value:-1}).value;if(gg<0&&f.a>=f.s0)return err("elle ne peut pas perdre autant de galettes qu'elle en a.");v={g:gg,s0:f.s0,a:f.a,s1:f.s0+gg*f.a}}
+ const f={};for(const[k]of BIN[B.st]){const e=document.querySelector(`[data-bin="${k}"]`);if(!e||e.value.trim()==="")return err("écris tous les nombres.");f[k]=g(k);if(!Number.isFinite(f[k])||f[k]<(B.st==="bu"?0:1)||f[k]>1000)return err("écris des nombres entiers de 1 à 1000.")}let v;
+ if(B.st==="tr"){const gg=B.eg;if(!gg)return err("choisis d'abord : perte ou gain.");if(gg<0&&f.a>=f.s0)return err("elle ne peut pas perdre autant de galettes qu'elle en a.");v={g:gg,s0:f.s0,a:f.a,s1:f.s0+gg*f.a}}
  else if(B.st==="pt")v={p1:f.p1,p2:f.p2,t:f.p1+f.p2};
  else if(B.st==="pi"){if(f.K<2)return err("il faut au moins 2 pirates.");if(f.K>12)return err("12 pirates au maximum.");v={K:f.K,m:f.m,t:f.K*f.m}}
  else if(B.st==="bn"){if(f.a===f.b)return err("il faut deux nombres différents.");if(f.a<f.b)return err("dans l'histoire, Blanche-Neige a plus de bonbons que Prof.");v={a:f.a,b:f.b,d:f.a-f.b}}
  else if(B.st==="lt"){if(f.k<2)return err("la tortue met au moins 2 fois plus de temps.");if(f.k>12)return err("12 fois plus au maximum.");v={a:f.a,k:f.k,b:f.a*f.k}}
  else{if(f.g1+f.g2===f.p1+f.p2)return err("il faut plus de personnes qui montent ou plus qui descendent.");if(f.g1+f.p1===0||f.g2+f.p2===0)return err("à chaque arrêt, au moins une personne monte ou descend.");v={g1:f.g1,g2:f.g2,p1:f.p1,p2:f.p2}}
- B.v=v;B.step=0;B.edit=false;if(Math.max(...Object.values(v).map(Math.abs))>20&&B.lev<2)B.lev=2;if(Math.max(...Object.values(v).map(Math.abs))>40)B.lev=3;return true}
+ B.v=v;B.step=0;B.edit=false;B.cust=true;B.ui=Math.max(0,BSTO[B.st].u.indexOf(BSTO[B.st].u[B.ui%BSTO[B.st].u.length]));if(Math.max(...Object.values(v).map(Math.abs))>20&&B.lev<2)B.lev=2;if(Math.max(...Object.values(v).map(Math.abs))>40)B.lev=3;return true}
 function renderBaro(){const B=bS();if(!B.v)B.v=bGen(B.st,B.max);const sto=BSTO[B.st],u=sto.u[B.ui%sto.u.length];
  const tabs=[["dec","🔎 Découvrir les 6 histoires"],["kw","🔑 Les 13 mots clés"],["ana","🧩 Résoudre par analogie"]];
  let h=`<div class="baro wrap"><div class="wsbar"><button class="btn back" data-go="cat">← Retour</button><div class="wtitle">0 · Barofile : 6 histoires pour reconnaître les problèmes</div></div>
@@ -827,14 +831,15 @@ function bAnaHTML(){const B=bS(),txt=S.story||"";let res="";
  <textarea id="sstory" rows="2" placeholder="Ex. : Léa a 9 billes. Tom en a 4 de moins qu'elle. Combien Tom a-t-il de billes ?">${esc(txt)}</textarea>${res}</div>`}
 document.addEventListener("click",e=>{if(S.screen!=="baro")return;const B=bS(),t=e.target.closest("button,select");if(!t)return;const d=t.dataset;
  if(d.btab){B.tab=d.btab;save();renderBaro();return}
- if(d.bst){bLoad(d.bst);B.st=d.bst;B.ui=0;B.step=0;B.v=bGen(B.st,B.max);save();renderBaro();return}
+ if(d.bst){bLoad(d.bst);B.st=d.bst;B.ui=0;B.step=0;B.v=bGen(B.st,B.max);B.cust=false;B.eg=0;save();renderBaro();return}
  if(d.bkw){B.tab="dec";B.st=d.bkw;B.ui=0;B.step=1;B.v=bGen(B.st,B.max);save();renderBaro();return}
  if(d.blev){B.lev=+d.blev;save();renderBaro();return}
  if(d.alev){B.aLev=+d.alev;save();renderBaro();return}
  if(d.bstep!=null){B.step=+d.bstep;save();renderBaro();{const sto=BSTO[B.st],T=bText(B.st,B.v,sto.u[B.ui%sto.u.length]);if(B.step===0)bSay(B.st,[T.t,T.q]);else if(B.step===2)bSay(B.st,[T.q]);else if(B.step===3)bSay(B.st,[T.r,T.like])}return}
  const a=d.bact;if(!a)return;
- if(a==="nums"){B.v=bGen(B.st,B.max);B.step=0;B.edit=false;save();renderBaro()}
- else if(a==="edit"){B.edit=!B.edit;save();renderBaro();if(B.edit){const e=document.querySelector("[data-bin]");if(e)e.focus()}}
+ if(a==="nums"){B.v=bGen(B.st,B.max);B.step=0;B.edit=false;B.cust=false;save();renderBaro()}
+ else if(a==="eg"){B.eg=+d.g;save();renderBaro();const e=document.querySelector("[data-bin]");if(e)e.focus()}
+ else if(a==="edit"){B.edit=!B.edit;B.eg=0;save();renderBaro();if(B.edit){const e=document.querySelector("[data-bin]");if(e)e.focus()}}
  else if(a==="setnums"){if(bSetNums(B)){save();renderBaro()}}
  else if(a==="q"){BQF=true;setTimeout(()=>BQF=false,50);B.ui++;B.step=Math.min(B.step,1);save();renderBaro()}
  else if(a==="say"){const sto=BSTO[B.st],T=bText(B.st,B.v,sto.u[B.ui%sto.u.length]);bSay(B.st,[T.t,T.q])}
@@ -901,23 +906,24 @@ function vSpr(id,h,q){let n=VSPN[id];if(h==="🍬")n=q&&q.mint?"bonbon_menthe":"
 function vSprProbe(){Object.values(VSPN).concat(Object.values(VSPE),["pirate","bonbon_fraise","bonbon_menthe"]).forEach(n=>{const im=new Image();im.onload=()=>VSP.add(n);im.src="images/obj/"+n+".png"})}
 setTimeout(vSprProbe,1200);
 function vDel(id){const e=document.getElementById("ve-"+id);if(e)e.remove();delete VZ.st[id]}
-function vSlots(r,n,s){const out=[];if(!n)return out;let cols=Math.max(1,Math.floor(r.w/(s*1.05)));cols=Math.min(cols,n);const rows=Math.ceil(n/cols);
- const sz=Math.min(s,r.w/cols/1.05,r.h/rows/1.05);for(let i=0;i<n;i++){const c=i%cols,ro=Math.floor(i/cols),inRow=Math.min(cols,n-ro*cols);
+function vSlots(r,n,s){const out=[];if(!n)return out;let cols=1,best=0;
+ for(let c=1;c<=n;c++){const z=Math.min(s,r.w/c/1.05,r.h/Math.ceil(n/c)/1.05);if(z>best+.01){best=z;cols=c}}
+ const rows=Math.ceil(n/cols),sz=best;for(let i=0;i<n;i++){const c=i%cols,ro=Math.floor(i/cols),inRow=Math.min(cols,n-ro*cols);
   out.push({x:r.x+r.w/2+(c-(inRow-1)/2)*sz*1.05,y:r.y+r.h/2+(ro-(rows-1)/2)*sz*1.05,s:sz})}return out}
 /* groupes d'objets */
 let VG=0;
 function gMake(emo,n,r,s,hid,o){const g={ids:[],r,s,hid,emo,card:"card"+(++VG)};const sl=vSlots(r,n,s);
  for(let i=0;i<n;i++){const id="a"+(++VG);g.ids.push(id);vPut(id,Object.assign({h:emo,x:sl[i].x,y:sl[i].y,s:sl[i].s,o:0,z:6},o||{}))}
  vPut(g.card,{h:"?",x:r.x+r.w/2,y:r.y+r.h/2,s:Math.min(110,r.h*.6),o:0,c:"vcard",z:8});return g}
-async function gShow(g,gap){if(g.hid){vPut(g.card,{o:1,k:1});await vWait(500);return}for(const id of g.ids){vPut(id,{o:1,k:1,d:400});await vWait(gap==null?220:gap)}}
+async function gShow(g,gap){if(g.hid){vPut(g.card,{o:1,k:1});await vWait(500);return}const w=(gap==null?220:gap)*Math.min(1,12/Math.max(1,g.ids.length));for(const id of g.ids){vPut(id,{o:1,k:1,d:400});await vWait(w)}}
 function gPlace(g,r,extra){g.r=r;const sl=vSlots(r,g.ids.length,g.s);g.ids.forEach((id,i)=>vPut(id,Object.assign({x:sl[i].x,y:sl[i].y,s:sl[i].s,o:g.hid?0:1},extra||{})));
  vPut(g.card,{x:r.x+r.w/2,y:r.y+r.h/2,s:Math.min(110,r.h*.6),o:g.hid?1:0})}
 async function gMoveOne(g,r,gap){g.r=r;const sl=vSlots(r,g.ids.length,g.s);if(g.hid){vPut(g.card,{x:r.x+r.w/2,y:r.y+r.h/2,o:1});g.ids.forEach((id,i)=>vPut(id,{x:sl[i].x,y:sl[i].y,s:sl[i].s,o:0,d:0}));await vWait(900);return}
- vPut(g.card,{o:0});for(let i=0;i<g.ids.length;i++){vPut(g.ids[i],{x:sl[i].x,y:sl[i].y,s:sl[i].s,o:1});await vWait(gap==null?260:gap)}await vWait(500)}
+ vPut(g.card,{o:0});const w=(gap==null?260:gap)*Math.min(1,12/Math.max(1,g.ids.length));for(let i=0;i<g.ids.length;i++){vPut(g.ids[i],{x:sl[i].x,y:sl[i].y,s:sl[i].s,o:1});await vWait(w)}await vWait(500)}
 function gTake(g,k,hid){const ids=g.ids.splice(g.ids.length-k,k);const n={ids,r:g.r,s:g.s,hid:hid,emo:g.emo,card:"card"+(++VG)};vPut(n.card,{h:"?",x:g.r.x+g.r.w/2,y:g.r.y+g.r.h/2,s:80,o:0,c:"vcard",z:8});return n}
 function gMerge(a,b){a.ids=a.ids.concat(b.ids);vPut(b.card,{o:0})}
 async function gReveal(g,r){g.hid=false;vPut(g.card,{o:0,k:1.6});await vWait(300);if(r)g.r=r;const sl=vSlots(g.r,g.ids.length,g.s);
- for(let i=0;i<g.ids.length;i++){vPut(g.ids[i],{x:sl[i].x,y:sl[i].y,s:sl[i].s,o:1,c:"vok"});await vWait(180)}}
+ const w=180*Math.min(1,12/Math.max(1,g.ids.length));for(let i=0;i<g.ids.length;i++){vPut(g.ids[i],{x:sl[i].x,y:sl[i].y,s:sl[i].s,o:1,c:"vok"});await vWait(w)}}
 function vTag(id,x,y,t,o){vPut(id,Object.assign({h:t,x,y,s:34,c:"vtag",z:9},o||{}))}
 function vBub(id,x,y,t,c){vPut(id,{h:String(t),x,y,s:50,c:"vbub"+(c?" "+c:""),z:9,o:1})}
 async function vSay(t){$("#vcap").textContent=t;if(VZ.inst)return;const st=VZ.story;await bSay(st,[t])}
@@ -1043,9 +1049,10 @@ function vBeats(st,v,u,T){const S=bSents(T.t),Q=T.q,R=T.r,B=[],des=VZ.skin==="de
 const vRK=()=>VZ.story==="tr"&&VZ.trg?"trg":VZ.story==="pi"&&VZ.pit?"pit":VZ.story;
 function vOpen(skin){const B=bS();VZ.skin=skin;VZ.story=B.st;const sto=BSTO[B.st];
  if(skin==="vid"&&B.st==="tr"&&!VVID[vRK()]&&VVID[VZ.trg?"tr":"trg"])VZ.trg=!VZ.trg;
- if(skin==="des"){VZ.v=Object.assign({},VREF[vRK()][0]);VZ.u=VREF[vRK()][1]}else{VZ.v=Object.assign({},B.v);VZ.u=sto.u[B.ui%sto.u.length]}
+ if(skin==="des"&&B.cust){VZ.v=Object.assign({},B.v);VZ.u=sto.u[B.ui%sto.u.length];if(B.st==="tr")VZ.trg=B.v.g>0;if(B.st==="pi")VZ.pit=VZ.u==="t"}
+ else if(skin==="des"){VZ.v=Object.assign({},VREF[vRK()][0]);VZ.u=VREF[vRK()][1]}else{VZ.v=Object.assign({},B.v);VZ.u=sto.u[B.ui%sto.u.length]}
  let o=$("#vwrap");if(!o){o=document.createElement("div");o.id="vwrap";document.body.appendChild(o)}
- o.innerHTML=`<div class="vtop"><b>${sto.e} ${esc(sto.t)}</b><span class="seg"><button data-vskin="des" aria-pressed="${skin==="des"}">🎨 Dessin animé</button><button data-vskin="ico" aria-pressed="${skin==="ico"}">🔷 Icônes</button>${VVID[vRK()]?`<button data-vskin="vid" aria-pressed="${skin==="vid"}">🎬 Vidéo${VVID[vRK()].length>1?" ("+VVID[vRK()].length+" clips)":""}</button>`:""}</span>${B.st==="tr"&&skin!=="ico"?`<span class="seg"><button data-vtrg="0" aria-pressed="${!VZ.trg}">🍪 Elle perd des galettes</button><button data-vtrg="1" aria-pressed="${VZ.trg}">🐺 Le loup en donne</button></span>`:""}${B.st==="pi"&&skin!=="ico"?`<span class="seg"><button data-vpit="0" aria-pressed="${!VZ.pit}">🧰 Le partage</button><button data-vpit="1" aria-pressed="${!!VZ.pit}">🪙 Combien en tout ?</button></span>`:""}
+ o.innerHTML=`<div class="vtop"><b>${sto.e} ${esc(sto.t)}</b><span class="seg"><button data-vskin="des" aria-pressed="${skin==="des"}">🎨 Dessin animé</button><button data-vskin="ico" aria-pressed="${skin==="ico"}">🔷 Icônes</button>${VVID[vRK()]?`<button data-vskin="vid" aria-pressed="${skin==="vid"}">🎬 Vidéo${VVID[vRK()].length>1?" ("+VVID[vRK()].length+" clips)":""}</button>`:""}</span>${B.cust&&skin==="des"?`<span class="vcust">✏️ Nos nombres</span>`:""}${B.st==="tr"&&skin!=="ico"&&!B.cust?`<span class="seg"><button data-vtrg="0" aria-pressed="${!VZ.trg}">🍪 Elle perd des galettes</button><button data-vtrg="1" aria-pressed="${VZ.trg}">🐺 Le loup en donne</button></span>`:""}${B.st==="pi"&&skin!=="ico"&&!B.cust?`<span class="seg"><button data-vpit="0" aria-pressed="${!VZ.pit}">🧰 Le partage</button><button data-vpit="1" aria-pressed="${!!VZ.pit}">🪙 Combien en tout ?</button></span>`:""}
   <span class="vnums" id="vnums"></span><button class="btn" data-vact="fs" title="Plein écran">⛶</button><button class="btn" data-vact="close">✖ Fermer</button></div>
   <div class="vstagewrap"><div class="vstage" id="vstage">${skin==="vid"?`<video id="vvideo" playsinline muted style="width:100%;height:100%;background:#000;object-fit:contain"></video>`:`<div class="vbgw">${vDecor(B.st,skin)}${skin==="des"?`<img class="vimg" alt="" src="images/barofile-${B.st}.jpg" data-alt="png,jpeg,webp" onerror="const l=this.dataset.alt.split(',');if(l[0]){this.dataset.alt=l.slice(1).join(',');this.src='images/barofile-${B.st}.'+l[0]}else this.remove()">`:""}</div><div id="vlayer" class="vlayer"></div>`}</div></div>
   <div class="vcap" id="vcap"></div>
