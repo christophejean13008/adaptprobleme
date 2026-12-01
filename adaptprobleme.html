@@ -204,7 +204,11 @@ a.btn{text-decoration:none;display:inline-block}
 .bmax{font-size:15px;display:inline-flex;gap:6px;align-items:center}
 .bstory p{font-size:21px;line-height:1.45;margin:6px 2px}.bstory .bq{color:#B07800;font-weight:800}
 .bstage{background:#fff;border-radius:12px;border:1px solid var(--line)}.bsvg{width:100%;height:auto;display:block}
-.bedit{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#FFF8E1;border:2px solid #F9A825;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:18px}.bedit input{width:5.2em;font:700 22px Arial,sans-serif;padding:4px 6px;border:2px solid #14202B;border-radius:8px;text-align:center;background:#fff;color:#14202B}.bedit select{font-size:18px}.vcust{background:#FFF8E1;color:#14202B;border-radius:8px;padding:4px 10px;font-weight:800}.begs button{font-size:18px}.bedit{justify-content:flex-start}.bedit .seg{margin:0}.bbr{flex-basis:100%;height:0}.bstep{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#14202B;color:#fff;font-weight:800}.blab{font-weight:700}.bemsg{color:#C62828;font-weight:700;width:100%}
+.bedit{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#FFF8E1;border:2px solid #F9A825;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:18px}.bedit input{width:5.2em;font:700 22px Arial,sans-serif;padding:4px 6px;border:2px solid #14202B;border-radius:8px;text-align:center;background:#fff;color:#14202B}.bedit select{font-size:18px}.vcust{background:#FFF8E1;color:#14202B;border-radius:8px;padding:4px 10px;font-weight:800}.begs button{font-size:18px}.bedit{justify-content:flex-start}.bedit .seg{margin:0}.bbr{flex-basis:100%;height:0}.bstep{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#14202B;color:#fff;font-weight:800}.blab{font-weight:700}.bwiz{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.bwiz button{border:2px solid #CFD8DC;background:#fff;color:#14202B;border-radius:999px;padding:6px 14px;font:700 15px inherit;font-family:inherit}.bwiz button[aria-current="true"]{background:#1565C0;border-color:#1565C0;color:#fff}.bwiz button:disabled{opacity:.4}
+.bcards.big{grid-template-columns:repeat(3,1fr)}.bcards.big .bcard{min-height:150px;font-size:20px}.bcards.big .be{font-size:52px}.bcards.big .bcard b{font-size:clamp(18px,2vw,26px)}.bcards.big .bcard small{font-size:clamp(14px,1.4vw,18px)}.bcards.big .bcard i{font-size:14px}.rq2{text-align:center;font-size:clamp(18px,2vw,26px);font-weight:700;margin:14px 0 8px}.rgrid.r2{grid-template-columns:repeat(2,1fr)}
+.bnums{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin:10px 0}.bnums label{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:20px;max-width:260px;text-align:center}.bnums input{width:4.2em;font:800 40px Arial,sans-serif;text-align:center;border:3px solid #14202B;border-radius:12px;padding:6px;background:#fff;color:#14202B}
+.bor{color:#78909C;font-size:16px}.bstory.big p{font-size:clamp(22px,2.6vw,34px);line-height:1.4}.bstory.big{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}.bvids{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.bemsg{color:#C62828;font-weight:700;width:100%}
 :root[data-theme="light"]{color-scheme:light}
 .ve img.vunflip{transform:scaleX(-1)}.ve img.vrot{transform:rotate(90deg)}
 .bsteps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.bsteps button{border:2px solid var(--line);background:var(--ui);border-radius:999px;padding:6px 14px;font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
@@ -382,7 +386,7 @@ details.oldprog{margin-top:12px}details.oldprog summary{cursor:pointer;font-weig
   <header class="top">
     <div class="brand">
       <svg viewBox="0 0 104 60" aria-hidden="true"><rect x="4" y="12" width="34" height="34" rx="5" class="zs" style="stroke-width:6"/><polygon class="inkf" points="42,22 62,22 62,14 76,29 62,44 62,36 42,36"/><rect x="72" y="12" width="28" height="34" rx="5" class="zs" style="stroke-width:6;display:none"/><rect x="78" y="12" width="22" height="34" rx="5" class="zs" style="stroke-width:6"/></svg>
-      Adaptproblème <small style="font-weight:400;font-size:14px;color:var(--muted)">version 2.41</small>
+      Adaptproblème <small style="font-weight:400;font-size:14px;color:var(--muted)">version 2.42</small>
     </div>
     <nav class="steps" id="steps" aria-label="Étapes"></nav>
     <button class="btn" id="reset">Nouveau problème</button>
@@ -805,20 +809,28 @@ function renderBaro(){const B=bS();if(!B.v)B.v=bGen(B.st,B.max);const sto=BSTO[B
  <div class="btabs" role="tablist">${tabs.map(([k,l])=>`<button class="btn" role="tab" aria-selected="${B.tab===k}" data-btab="${k}">${l}</button>`).join("")}</div>`;
  if(B.tab==="kw")h+=bKwHTML();
  else if(B.tab==="ana")h+=bAnaHTML();
- else{const T=bText(B.st,B.v,u);
-  h+=`<div class="bcards">${BORD.map(k=>`<button class="bcard" data-bst="${k}" aria-pressed="${B.st===k}"><span class="be">${BSTO[k].e}</span><b>${BSTO[k].t}</b><small>${BSTO[k].ty}</small><i>${BSTO[k].age}</i></button>`).join("")}</div>
-  <div class="bpanel"><div class="bctl"><span class="seg">${BLEV.map(([n,l])=>`<button data-blev="${n}" aria-pressed="${B.lev==n}">Niveau ${n} · ${l}</button>`).join("")}</span>
-   <button class="btn" data-bact="nums">🎲 Autres nombres</button><button class="btn" data-bact="edit" aria-pressed="${!!B.edit}">✏️ Mes nombres</button>${sto.u.length>1?`<button class="btn" data-bact="q">❓ Déplacer le ?</button>`:""}
-   <label class="bmax">Nombres jusqu'à <select data-bmax>${[5,10,20].map(n=>`<option ${B.max==n?"selected":""}>${n}</option>`).join("")}</select></label>
-   <button class="btn" data-bact="say">🔊 Raconter</button></div>
-   ${B.edit?bEditHTML(B):""}
-   <div class="bctl bvids"><button class="btn primary" data-bvid="des">🎨 Regarder l'histoire en dessin animé</button><button class="btn" data-bvid="ico">🔷 L'histoire en icônes, avec ces nombres</button>${VVID[B.st]||(B.st==="tr"&&VVID.trg)?`<button class="btn" data-bvid="vid">🎬 Vidéo</button>`:""}</div>
+ else{const T=bText(B.st,B.v,u),ws=B.ws||0,WS=["Quelle histoire ?","Où est le « ? »","Les nombres","On regarde l'histoire","Les barres"];
+  const can=k=>k===0||(k===1)||(k===2&&(B.st==="bu"||(B.eu&&(B.st!=="tr"||B.eg))))||(k>=3&&B.ready);
+  h+=`<div class="bwiz">${WS.map((l,k)=>`<button data-bws="${k}" aria-current="${ws===k}" ${can(k)?"":"disabled"}>${k+1}. ${l}</button>`).join("")}</div>`;
+  if(ws===0){h+=`<p class="rq">Quelle histoire ressemble à ton problème ?</p><div class="bcards big">${BORD.map(k=>`<button class="bcard" data-bst="${k}" aria-pressed="${B.st===k}"><span class="be">${BSTO[k].e}</span><b>${BSTO[k].t}</b><small>${BSTO[k].ty}</small><i>${BSTO[k].age}</i></button>`).join("")}</div>`}
+  else if(ws===1){h+=`<p class="rq">${sto.e} ${sto.t}</p>`;
+   if(B.st==="tr")h+=`<p class="rq2">Le Petit Chaperon rouge perd des galettes ou en reçoit ?</p><div class="rgrid r2"><button class="rcard ${B.eg===-1?"good":""}" data-bact="eg" data-g="-1"><span class="rqm">➖</span><b>Perte : elle perd des galettes dans la forêt</b></button><button class="rcard ${B.eg===1?"good":""}" data-bact="eg" data-g="1"><span class="rqm">➕</span><b>Gain : le loup lui donne des galettes</b></button></div>`;
+   if(B.st==="bu")h+=`<p class="rq2">Dans l'autobus, on cherche toujours l'écart : y a-t-il plus de personnes qui montent ou qui descendent ?</p><div class="rcenter"><button class="btn primary rbig" data-bws="2">Les nombres ▶</button></div>`;
+   else if(B.st!=="tr"||B.eg)h+=`<p class="rq2">Où est le « ? » : qu'est-ce qu'on cherche ?</p><div class="rgrid">${BQO[B.st].map(x=>`<button class="rcard ${B.eu===x?"good":""}" data-bact="eu" data-u="${x}"><span class="rqm">?</span><b>On cherche ${VQM[B.st][x][2]}</b></button>`).join("")}</div>`}
+  else if(ws===2){const FL=bFL(B);h+=`<p class="rq">${sto.e} ${sto.t} · on cherche ${VQM[B.st][B.st==="bu"?"d":B.eu][2]}</p><p class="rq2">Écris les nombres de ton problème :</p>
+   <div class="bnums">${bKnown(B).map(k=>`<label><input type="number" inputmode="numeric" min="${B.st==="bu"?0:1}" max="1000" data-bin="${k}" value="" placeholder="?"><span>${FL[k]}</span></label>`).join("")}</div>
+   <div class="rcenter"><button class="btn primary rbig" data-bact="setnums">✅ Valider mes nombres</button></div><p class="bemsg" id="bemsg"></p>
+   <p class="rq2 bor">ou bien</p><div class="rcenter"><button class="btn" data-bact="rnd">🎲 Des nombres au hasard</button> <label class="bmax">jusqu'à <select data-bmax>${[5,10,20].map(n=>`<option ${B.max==n?"selected":""}>${n}</option>`).join("")}</select></label></div>`}
+  else if(ws===3){h+=`<div class="bstory big"><p>${T.t} <span class="bq">${T.q}</span></p><button class="btn" data-bact="say">🔊 Écouter</button></div>
+   <div class="rcenter bvids"><button class="btn primary rbig" data-bvid="des">🎨 Le dessin animé</button><button class="btn rbig" data-bvid="ico">🔷 L'histoire en icônes</button>${VVID[B.st]||(B.st==="tr"&&VVID.trg)?`<button class="btn rbig" data-bvid="vid">🎬 Vidéo</button>`:""}</div>
+   <p class="bhint bqh">❓ On cherche ${VQM[B.st][u][2]}.</p><p class="blike">💬 ${esc(T.like)}</p>`}
+  else{h+=`<div class="bpanel"><div class="bctl"><span class="seg">${BLEV.map(([n,l])=>`<button data-blev="${n}" aria-pressed="${B.lev==n}">Niveau ${n} · ${l}</button>`).join("")}</span></div>
    <div class="bstory"><p>${T.t} <span class="bq">${B.step>=2?T.q:""}</span></p></div>
    <div class="bstage">${bSVG(B.st,B.v,u,B.lev,B.step)}</div>
    <div class="bsteps">${BSTEP.map((l,i)=>`<button data-bstep="${i}" aria-current="${B.step===i}">${i+1}. ${l}</button>`).join("")}</div>
-   <div class="bfoot">${B.step<3&&VQM[B.st]&&VQM[B.st][u]?`<p class="bhint bqh">❓ On cherche ${VQM[B.st][u][2]}.</p>`:""}${B.step===2?`<p class="bhint">✏️ Sur l'ardoise : écris le nombre que tu penses trouver, puis on vérifie.</p>`:""}
-   ${B.step>=3?`<p class="bcalc">${esc(T.c)}</p><p class="bans">${esc(T.r)}</p>`:""}
-   <p class="blike">💬 ${esc(T.like)}</p><p class="brule">📌 ${esc(T.rule)}</p></div></div>`}
+   <div class="bfoot">${B.step===2?`<p class="bhint">✏️ Sur l'ardoise : écris le nombre que tu penses trouver, puis on vérifie.</p>`:""}
+   ${B.step>=3?`<p class="bcalc">${esc(T.c)}</p><p class="bans">${esc(T.r)}</p><p class="brule">📌 ${esc(T.rule)}</p>`:""}</div></div>`}
+  h+=`<div class="rnav">${ws>0?`<button class="btn" data-bws="${ws-1}">◀ Étape précédente</button>`:"<span></span>"}${ws>=3&&ws<4?`<button class="btn primary" data-bws="${ws+1}">Étape suivante ▶</button>`:ws===4?`<button class="btn primary" data-bws="0">🔁 Une autre histoire</button>`:"<span></span>"}</div>`}
  h+=`<p class="bsrc">D'après la démarche Barofile® de Rodolphe Santacru (6 histoires référentes, 13 mots clés, 3 niveaux : images, barres de cubes, schéma). Dessins de l'appli, sans les images Baropix.</p></div>`;
  $("#main").innerHTML=h}
 function bKwHTML(){return`<div class="bkw">${BKW.map(([w,s,d],i)=>`<button class="bkwc" data-bkw="${s}"><span class="bn">${i+1}</span><b>${w}</b><small>${BSTO[s].e} ${BSTO[s].t}</small><i>${d}</i></button>`).join("")}</div>
@@ -846,23 +858,26 @@ function bAnaHTML(){const B=bS(),txt=S.story||"";let res="";
  <textarea id="sstory" rows="2" placeholder="Ex. : Léa a 9 billes. Tom en a 4 de moins qu'elle. Combien Tom a-t-il de billes ?">${esc(txt)}</textarea>${res}</div>`}
 document.addEventListener("click",e=>{if(S.screen!=="baro")return;const B=bS(),t=e.target.closest("button,select");if(!t)return;const d=t.dataset;
  if(d.btab){B.tab=d.btab;save();renderBaro();return}
- if(d.bst){bLoad(d.bst);B.st=d.bst;B.ui=0;B.step=0;B.v=bGen(B.st,B.max);B.cust=false;B.eg=0;B.eu="";save();renderBaro();return}
- if(d.bkw){B.tab="dec";B.st=d.bkw;B.ui=0;B.step=1;B.v=bGen(B.st,B.max);save();renderBaro();return}
+ if(d.bst){bLoad(d.bst);B.st=d.bst;B.ui=0;B.step=0;B.v=bGen(B.st,B.max);B.cust=false;B.eg=0;B.eu="";B.ready=false;B.ws=1;save();renderBaro();return}
+ if(d.bws!=null){B.ws=+d.bws;if(B.ws===4)B.step=0;save();renderBaro();return}
+ if(d.bkw){B.tab="dec";B.st=d.bkw;B.ui=0;B.step=0;B.v=bGen(B.st,B.max);B.cust=true;B.ready=true;B.ws=3;B.eu=BSTO[B.st].u[0];B.eg=B.v.g||0;save();renderBaro();return}
  if(d.blev){B.lev=+d.blev;save();renderBaro();return}
  if(d.alev){B.aLev=+d.alev;save();renderBaro();return}
  if(d.bstep!=null){B.step=+d.bstep;save();renderBaro();{const sto=BSTO[B.st],T=bText(B.st,B.v,sto.u[B.ui%sto.u.length]);if(B.step===0)bSay(B.st,[T.t,T.q]);else if(B.step===2)bSay(B.st,[T.q]);else if(B.step===3)bSay(B.st,[T.r,T.like])}return}
  const a=d.bact;if(!a)return;
  if(a==="nums"){B.v=bGen(B.st,B.max);B.step=0;B.edit=false;B.cust=false;save();renderBaro()}
- else if(a==="eg"){B.eg=+d.g;save();renderBaro()}
- else if(a==="eu"){B.eu=d.u;save();renderBaro();const e=document.querySelector("[data-bin]");if(e)e.focus()}
+ else if(a==="eg"){B.eg=+d.g;B.eu="";B.ready=false;save();renderBaro()}
+ else if(a==="eu"){B.eu=d.u;B.ready=false;B.ws=2;save();renderBaro()}
+ else if(a==="rnd"){const u0=B.st==="bu"?"d":B.eu;let v=bGen(B.st,B.max);for(let t=0;t<80&&B.st==="tr"&&v.g!==B.eg;t++)v=bGen(B.st,B.max);
+  B.v=v;B.ui=Math.max(0,BSTO[B.st].u.indexOf(u0));B.step=0;B.cust=true;B.ready=true;B.ws=3;save();renderBaro()}
  else if(a==="edit"){B.edit=!B.edit;B.eg=0;B.eu="";save();renderBaro();if(B.edit){const e=document.querySelector("[data-bin]");if(e)e.focus()}}
- else if(a==="setnums"){if(bSetNums(B)){save();renderBaro()}}
+ else if(a==="setnums"){if(bSetNums(B)){B.ready=true;B.ws=3;save();renderBaro()}}
  else if(a==="q"){BQF=true;setTimeout(()=>BQF=false,50);B.ui++;B.step=Math.min(B.step,1);save();renderBaro()}
  else if(a==="say"){const sto=BSTO[B.st],T=bText(B.st,B.v,sto.u[B.ui%sto.u.length]);bSay(B.st,[T.t,T.q])}
  else if(a==="averif"){B.aStep=B.aStep>=3?2:3;save();renderBaro()}
  else if(a==="astory"){STY.inv=null;S.screen="story";save();render()}
  else if(a==="aschema"){let R=null;try{R=parseStory()}catch(e){}if(R){STY.R=R;STY.inv=null;sBuildSchema()}}});
-document.addEventListener("change",e=>{if(S.screen==="baro"&&e.target.matches("[data-bmax]")){const B=bS();B.max=+e.target.value;B.v=bGen(B.st,B.max);B.step=0;save();renderBaro()}});
+document.addEventListener("change",e=>{if(S.screen==="baro"&&e.target.matches("[data-bmax]")){const B=bS();B.max=+e.target.value;save()}});
 
 /* ================= BAROFILE · animations plein écran (dessin animé de référence / icônes) ================= */
 const VZ={trg:false,tok:0,st:{},inst:false,paused:false,k:0,beats:[],caps:[],skin:"des",story:"tr",v:null,u:"",playing:false,vu:1};
