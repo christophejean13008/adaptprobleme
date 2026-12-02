@@ -208,6 +208,7 @@ a.btn{text-decoration:none;display:inline-block}
 .bcards.big{grid-template-columns:repeat(3,1fr)}.bcards.big .bcard{min-height:150px;font-size:20px}.bcards.big .be{font-size:52px}.bcards.big .bcard b{font-size:clamp(18px,2vw,26px)}.bcards.big .bcard small{font-size:clamp(14px,1.4vw,18px)}.bcards.big .bcard i{font-size:14px}.rq2{text-align:center;font-size:clamp(18px,2vw,26px);font-weight:700;margin:14px 0 8px}.rgrid.r2{grid-template-columns:repeat(2,1fr)}
 .bnums{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin:10px 0}.bnums label{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:20px;max-width:260px;text-align:center}.bnums input{width:4.2em;font:800 40px Arial,sans-serif;text-align:center;border:3px solid #14202B;border-radius:12px;padding:6px;background:#fff;color:#14202B}
 .bor{color:#78909C;font-size:16px}.bstory.big p{font-size:clamp(22px,2.6vw,34px);line-height:1.4}.bstory.big{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}.bvids{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#mute[aria-pressed="true"]{background:#FFEBEE;border-color:#C62828;color:#C62828}
 .bemsg{color:#C62828;font-weight:700;width:100%}
 :root[data-theme="light"]{color-scheme:light}
 .ve img.vunflip{transform:scaleX(-1)}.ve img.vrot{transform:rotate(90deg)}
@@ -386,9 +387,10 @@ details.oldprog{margin-top:12px}details.oldprog summary{cursor:pointer;font-weig
   <header class="top">
     <div class="brand">
       <svg viewBox="0 0 104 60" aria-hidden="true"><rect x="4" y="12" width="34" height="34" rx="5" class="zs" style="stroke-width:6"/><polygon class="inkf" points="42,22 62,22 62,14 76,29 62,44 62,36 42,36"/><rect x="72" y="12" width="28" height="34" rx="5" class="zs" style="stroke-width:6;display:none"/><rect x="78" y="12" width="22" height="34" rx="5" class="zs" style="stroke-width:6"/></svg>
-      Adaptproblème <small style="font-weight:400;font-size:14px;color:var(--muted)">version 2.42</small>
+      Adaptproblème <small style="font-weight:400;font-size:14px;color:var(--muted)">version 2.43</small>
     </div>
     <nav class="steps" id="steps" aria-label="Étapes"></nav>
+    <button class="btn" id="mute" aria-pressed="false" title="Couper le son">🔊 Son</button>
     <button class="btn" id="reset">Nouveau problème</button>
   </header>
   <main id="main"></main>
@@ -499,9 +501,12 @@ function aSegs(t,loose){const w=anorm(String(t).replace(/(\d)[ \u00a0\u202f](?=\
   if(!f){if(/^\d+$/.test(w[i])&&+w[i]<1e9){out.push(...nk(+w[i]));i++}else if(loose)i++;else return null}}return out}
 let aEl=null,aTok=0;
 function aFast(a){return a}
-function aPlay(list){const tok=++aTok;let i=0;const next=()=>{if(tok!==aTok||i>=list.length)return;const a=aFast(new Audio("data:audio/mpeg;base64,"+AUD[list[i++]]));aEl=a;
+let MUTE=false;try{MUTE=localStorage.getItem("adaptprobleme-son")==="0"}catch(e){}
+function setMute(m){MUTE=m;try{localStorage.setItem("adaptprobleme-son",m?"0":"1")}catch(e){}try{if(aEl)aEl.pause()}catch(e){}aTok++;try{speechSynthesis.cancel()}catch(e){}
+ const b=document.getElementById("mute");if(b){b.textContent=m?"🔇 Son coupé":"🔊 Son";b.setAttribute("aria-pressed",String(m));b.title=m?"Remettre le son":"Couper le son"}}
+function aPlay(list){if(MUTE)return;const tok=++aTok;let i=0;const next=()=>{if(tok!==aTok||i>=list.length)return;const a=aFast(new Audio("data:audio/mpeg;base64,"+AUD[list[i++]]));aEl=a;
  a.onended=()=>setTimeout(next,60);a.onerror=()=>setTimeout(next,0);const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})};next()}
-function say(t){try{if(aEl)aEl.pause()}catch(e){}aTok++;try{speechSynthesis.cancel()}catch(e){}
+function say(t){try{if(aEl)aEl.pause()}catch(e){}aTok++;try{speechSynthesis.cancel()}catch(e){}if(MUTE)return;
  const sg=aSegs(t);if(sg&&sg.length){aPlay(sg);return}
  /* sur l'ENI la synthèse du navigateur est bloquée : on joue les sons enregistrés en sautant les mots inconnus */
  let fr=false;try{fr=speechSynthesis.getVoices().some(v=>v.lang&&v.lang.toLowerCase().startsWith("fr"))}catch(e){}
@@ -603,6 +608,8 @@ function bFit(){const app=document.querySelector(".app"),m=$("#main"),hd=documen
  const k=Math.max(.55,H/need);if(useZ){app.style.zoom=k;app.style.height=(H/k)+"px"}else{app.style.transformOrigin="0 0";app.style.transform=`scale(${k})`;app.style.width=(100/k)+"vw";app.style.height=(H/k)+"px"}}
 (()=>{let t=0;const go=()=>{clearTimeout(t);t=setTimeout(bFit,40)};window.addEventListener("resize",go);document.addEventListener("click",go);
  const w=()=>{const m=document.getElementById("main");if(m)new MutationObserver(go).observe(m,{childList:true});else setTimeout(w,200)};w()})();
+document.addEventListener("click",e=>{if(e.target.closest("#mute"))setMute(!MUTE)});
+setTimeout(()=>setMute(MUTE),0);
 function render(){renderSteps();const m=$("#main");m.scrollTop=0;
  if(S.screen==="nouns"&&S.schema)renderNouns();else if(S.screen==="ws"&&S.schema&&validNouns())renderWS();else if(S.screen==="choose"&&S.cat)renderChoose();else if(S.screen==="level"&&S.level)renderLevel();else if(S.screen==="mat"&&MAT.sc)renderMat();else if(S.screen==="story")renderStoryScreen();else if(S.screen==="baro")renderBaro();else if(S.screen==="rit")renderRit();else{S.screen="cat";renderSteps();renderCat()}}
 
@@ -762,7 +769,7 @@ const BSND={},BSNDT={};
 function bLoad(st){if(BSND[st]||BSNDT[st])return BSNDT[st]||Promise.resolve();
  BSNDT[st]=fetch("sons/barofile-"+st+".json").then(r=>r.ok?r.json():null).then(j=>{BSND[st]=j||{}}).catch(()=>{BSND[st]={}});return BSNDT[st]}
 function bSents(t){return(String(t).replace(/<[^>]+>/g,"").match(/[^.?!]+[.?!]+/g)||[]).map(x=>x.trim()).filter(Boolean)}
-async function bSay(st,texts){try{if(aEl)aEl.pause()}catch(e){}const tok=++aTok;try{speechSynthesis.cancel()}catch(e){}
+async function bSay(st,texts){try{if(aEl)aEl.pause()}catch(e){}const tok=++aTok;try{speechSynthesis.cancel()}catch(e){}if(MUTE)return;
  await Promise.race([bLoad(st),new Promise(r=>setTimeout(r,4000))]);if(tok!==aTok)return;
  const P=BSND[st]||{},list=[];for(const t of texts)for(const x of bSents(t)){const k=anorm(x);if(P[k])list.push({b:P[k]});else{const g=aSegs(x,true)||[];g.forEach(c=>list.push({b:AUD[c],p:1}))}}
  return new Promise(res=>{let i=0;const next=()=>{if(tok!==aTok||i>=list.length)return res();const it=list[i++];if(!it.b)return next();const a=aFast(new Audio("data:audio/mpeg;base64,"+it.b));aEl=a;
